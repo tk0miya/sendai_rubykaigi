@@ -25,7 +25,7 @@ research の文書で挙げた挙動を確かめるための、検証用 ERB と
 
 ## 確認環境
 
-- ruby 4.0.5
+- ruby 4.0.5（rubocop-erb の結果は ruby 3.3.6）
 - rubocop 1.92.1（すべてのツールで共通）
 - herb 0.11.1（marcoroth/herb#2260 だけは、gemspec が固定している 0.11.0）
 - @herb-tools/linter 0.11.1 / @herb-tools/formatter 0.11.1（node v26.9.0）
@@ -34,9 +34,8 @@ research の文書で挙げた挙動を確かめるための、検証用 ERB と
 |---|---|---|
 | `erb_lint-all` | erb_lint 0.9.0 の Rubocop linter | 全 cop を有効（`tools/erb_lint/all_cops.yml`） |
 | `erb_lint-recommended` | 同上 | README の推奨どおりに cop を無効化（`tools/erb_lint/recommended.yml`。rubocop-rails を入れていないので `Rails/OutputSafety` は除く） |
-| `rubocop-erb-0.7` | rubocop-erb 0.7.2（タグ単位） | `tools/rubocop-erb-0.7/erb.yml` |
-| `rubocop-erb-0.8` | rubocop-erb 0.8.2（`Herb.extract_ruby` で文書全体） | `tools/rubocop-erb-0.8/erb.yml` |
-| `rubocop-erb-0.8-noexclude` | 同上 | 0.8.2 が ERB から除外している 65 個の cop のうち、`Rails/Presence` を除く 64 個の除外を外す（`tools/rubocop-erb-0.8/erb-noexclude.yml`） |
+| `rubocop-erb` | rubocop-erb 0.10.0（`Herb.extract_ruby` で文書全体） | `tools/rubocop-erb/erb.yml` |
+| `rubocop-erb-noexclude` | 同上 | rubocop-erb が ERB から除外している 72 個の cop のうち、`Rails/Presence` を除く 71 個の除外を外す（`tools/rubocop-erb/erb-noexclude.yml`） |
 | `herb-rubocop-herb` | [marcoroth/herb#2260](https://github.com/marcoroth/herb/pull/2260) の rubocop-herb（`d0323df`） | `tools/herb-rubocop-herb/pr.yml` |
 | `ruumba` | ruumba 0.1.17 | README の推奨設定（`tools/ruumba/.ruumba.yml`） |
 | `tk0miya-rubocop-herb` | tk0miya/rubocop-herb `c0acab8ed547d2fe9ca2a3d50ad602843d12282c`（`Gemfile.lock` は `4cbe906` のもの） | リポジトリの `config/develop/rubocop.yml` を継承（`tools/tk0miya-rubocop-herb/tk.yml`） |
@@ -111,7 +110,7 @@ $ bin/fetch-views && bin/record-views
 | `results/autocorrect/summary.txt` | 書き換わったファイル、HTML が変わったファイル、パースエラーが増えたファイルの数 |
 | `results/views/TOOL.txt` | 実際のビューでの cop ごとの offense の数 |
 | `results/views/TOOL-safe.txt`, `TOOL-all.txt` | `-a`、`-A` の後に残る offense の数 |
-| `results/views/TOOL-excluded-cops.txt` | rubocop-erb 0.8.2 が ERB から除外している 64 個の cop だけをかけた結果 |
+| `results/views/TOOL-excluded-cops.txt` | rubocop-erb が ERB から除外している 71 個の cop だけをかけた結果 |
 | `results/views/summary.txt` | 実際のビューでの autocorrect の集計 |
 
 ツールの版やケースを変えたら、記録し直して `git diff results/` で変化を確かめます。
@@ -124,23 +123,23 @@ $ bin/fetch-views && bin/record-views
 ```console
 $ ruby semantics/render.rb                 # ERB の書き換えの前後を ActionView で描画して比べ、コンパイルされる Ruby を表示する
 $ ruby semantics/count_structures.rb       # 実際のビューで、タグに跨がるブロックのうち 1 行に書いたものを数える
-$ BUNDLE_GEMFILE="$PWD/tools/rubocop-erb-0.8/Gemfile" bundle exec rubocop --cache false -c plain_ruby/.rubocop.yml \
+$ BUNDLE_GEMFILE="$PWD/tools/rubocop-erb/Gemfile" bundle exec rubocop --cache false -c plain_ruby/.rubocop.yml \
     --only Lint/EmptyConditionalBody,Style/EmptyElse,Lint/EmptyWhen,Lint/DuplicateBranch,Style/RedundantCondition,Style/IfWithSemicolon,Style/Next,Style/ConditionalAssignment semantics/ruby
 $ BUNDLE_GEMFILE="$RUBOCOP_HERB/Gemfile" bundle exec rubocop --cache false -c semantics/block_length.yml \
     --only Metrics/BlockLength --format emacs work/views | ruby semantics/block_length_lines.rb
 $ ruby semantics/extract_ruby.rb semantics/layout "$TMPDIR/layout"          # 7 章の例を、文字位置の揃った Ruby にする
 $ ruby semantics/extract_ruby.rb work/views "$TMPDIR/views"                 # 実際のビューを Ruby にする
 $ ruby semantics/extract_ruby.rb work/views "$TMPDIR/views_norm" norm       # 開始タグの幅を揃えてから Ruby にする
-$ BUNDLE_GEMFILE="$PWD/tools/rubocop-erb-0.8/Gemfile" bundle exec rubocop --cache false -c plain_ruby/.rubocop.yml \
+$ BUNDLE_GEMFILE="$PWD/tools/rubocop-erb/Gemfile" bundle exec rubocop --cache false -c plain_ruby/.rubocop.yml \
     --only Layout/EndAlignment,Layout/BlockAlignment,Layout/IndentationWidth,Layout/IndentationConsistency \
     --format emacs "$TMPDIR/layout"                                         # "$TMPDIR/views"、"$TMPDIR/views_norm" も同じように検査して件数を比べる
-$ BUNDLE_GEMFILE="$PWD/tools/rubocop-erb-0.8/Gemfile" bundle exec rubocop --cache false -c plain_ruby/.rubocop.yml \
+$ BUNDLE_GEMFILE="$PWD/tools/rubocop-erb/Gemfile" bundle exec rubocop --cache false -c plain_ruby/.rubocop.yml \
     --only Layout/EmptyLines,Layout/EmptyLinesAroundBlockBody semantics/ruby/blank_lines.rb
-$ BUNDLE_GEMFILE="$PWD/tools/rubocop-erb-0.8/Gemfile" bundle exec rubocop --cache false -c plain_ruby/.rubocop.yml \
+$ BUNDLE_GEMFILE="$PWD/tools/rubocop-erb/Gemfile" bundle exec rubocop --cache false -c plain_ruby/.rubocop.yml \
     --only Lint/Void semantics/ruby/kept_literal.rb semantics/ruby/kept_if.rb
 $ ruby semantics/extract_ruby.rb work/views "$TMPDIR/views_empty" empty   # HTML を空白にする方式で、空白だけの行を空行にする
 $ MARKER=1 BUNDLE_GEMFILE="$RUBOCOP_HERB/Gemfile" bundle exec ruby semantics/extract_ruby.rb work/views "$TMPDIR/views_marker" empty
-$ BUNDLE_GEMFILE="$PWD/tools/rubocop-erb-0.8/Gemfile" bundle exec rubocop --cache false -c plain_ruby/.rubocop.yml \
+$ BUNDLE_GEMFILE="$PWD/tools/rubocop-erb/Gemfile" bundle exec rubocop --cache false -c plain_ruby/.rubocop.yml \
     --only Layout/EmptyLines,Layout/EmptyLinesAroundBlockBody --format emacs "$TMPDIR/views_empty" \
     | ruby semantics/empty_lines_by_line.rb work/views "$TMPDIR/views_empty"   # "$TMPDIR/views_marker" も同じように数える
 $ bin/lint tk0miya-rubocop-herb --only Layout/EmptyLines semantics/empty_lines.html.erb   # タグの中の空行だけを指摘する
@@ -149,7 +148,7 @@ $ bin/lint tk0miya-rubocop-herb --only Layout/EmptyLines semantics/empty_lines.h
 - `semantics/ruby/` は、ERB と同じ形の Ruby。`blank_*.rb` は HTML を空白にした形、`kept_*.rb` は HTML を出力の文（`_erbout << "<p>x</p>"`）として残した形。`if_semicolon.rb`、`next.rb`、`cond_assign.rb` は、タグに跨がる構造を Ruby にした形。`blank_lines.rb` は、HTML だけの行を空行にした形。`kept_literal.rb` は、HTML を文字列リテラルだけにした形
 - `semantics/layout/` は、第 3 部 7 章の配置への指摘の ERB。`extract_ruby.rb` は herb gem の `Herb.extract_ruby` で、元の ERB と文字位置の揃った Ruby を作る。`norm` を付けると `<%=` と `<%-` を `<%` にしてから Ruby にする。`empty` を付けると空白だけの行を空行にする。`MARKER=1` を付けると tk0miya-rubocop-herb のマーカー方式で Ruby にする
 - `empty_lines.html.erb` は、タグの中、HTML の後ろ、ブロックの本文の前後に空行を置いた ERB。`empty_lines_by_line.rb` は、空行の cop の指摘を、元の ERB の行（HTML の行、タグの外の空行、タグの中の空行）で分けて数える
-- `tools/rubocop-erb-0.8/Gemfile` は rubocop 1.92.1 を使うために借りているだけで、rubocop-erb は読み込まない（`plain_ruby/.rubocop.yml` はプラグインを使わない）
+- `tools/rubocop-erb/Gemfile` は rubocop 1.92.1 を使うために借りているだけで、rubocop-erb は読み込まない（`plain_ruby/.rubocop.yml` はプラグインを使わない）
 - `render.rb`、`count_structures.rb`、`extract_ruby.rb` は、actionview 8.1.4.1 と herb 0.11.1 の gem で確かめた
 
 ## ケースの一覧
@@ -161,13 +160,13 @@ $ bin/lint tk0miya-rubocop-herb --only Layout/EmptyLines semantics/empty_lines.h
 | ファイル | 内容 | 確かめること |
 |---|---|---|
 | `nil_comparison` | `<% if foo == nil %>` の本文が HTML | タグ単位の方式は条件式を検査しない（`Style/NilComparison` の見逃し）。HTML を空白にする方式は本文を空と見なす |
-| `negated_if` | `<% if !user.nil? %>` | rubocop-erb 0.7 系は `if` を削るので `Style/NegatedIf` が出ない |
+| `negated_if` | `<% if !user.nil? %>` | タグ単位の方式は条件式を検査しない（`Style/NegatedIf` の見逃し） |
 | `if_then_elsif_else` | `then`、`elsif bar == nil`、本当に空の `else`、`unless !x` | タグ単位の方式の見逃し。本当に空の `else` / `unless` を検出できるか |
 | `unless_else` | `unless` / `else` の本文が HTML | `Style/UnlessElse` の修正は HTML を ERB タグの中に入れるので、捨てるべき |
 | `case_when` | `when` の本文が HTML だけ | HTML を空白にすると `Lint/EmptyWhen` が出る |
 | `inline_if` | `<% if a %>A<% else %>B<% end %>` | 同じ行のタグの間の HTML を `Layout/ExtraSpacing` が消す |
 | `cond_assign` | `if` / `else` の各分岐で `<% x = 1 %>` | `Style/ConditionalAssignment` は ERB には合わない |
-| `safe_navigation` | `<% if user && user.admin? %>` | rubocop 1.86.2 以降の rubocop-erb 0.7 系で `user&&.admin?`（構文エラー）になる |
+| `safe_navigation` | `<% if user && user.admin? %>` | 妥当な `Style/SafeNavigation`。`-A` で `user&.admin?` になるか |
 | `single_line_block` | `<%= cache "fragment" do %>…<% end %>` を 1 行で | HTML を空白にすると `Style/SingleLineDoEndBlock` が出る |
 | `single_line_link_to` | `<%= link_to(user_path(user)) do %>Profile<% end %>` を 1 行で | `Style/SingleLineDoEndBlock` と `Style/BlockDelimiters`（`{ … }` にせよ）が出る。どちらも ERB には合わない |
 | `single_line_block_in_tag` | `<%= link_to(user_path(user)) do "Profile" end %>` | 1 つのタグの中に 1 行で書いた `do … end` には、`Style/SingleLineDoEndBlock` と `Style/BlockDelimiters` が出るか（`single_line_link_to` と対になる） |
@@ -213,7 +212,7 @@ $ bin/lint tk0miya-rubocop-herb --only Layout/EmptyLines semantics/empty_lines.h
 
 | ファイル | 内容 | 確かめること |
 |---|---|---|
-| `missing_end` | `end` の抜け | `Lint/Syntax` を検出するか（rubocop-erb 0.7 系は除外） |
+| `missing_end` | `end` の抜け | `Lint/Syntax` を検出するか |
 | `syntax_errors_ignored` | `<% end.join(", ") %>`、`<% result = if foo %>` | タグ単位の方式は構文エラーになる断片を黙って飛ばす |
 | `unclosed_paren` | `<p><%= link_to("a", path %></p>` | 構文エラーのメッセージに、ERB にない `;` が出る |
 
@@ -295,7 +294,7 @@ cop ごとに、ERB として正しいテンプレート（`*_ok`）と、同じ
 
 ```console
 $ X=Layout,Style/FrozenStringLiteralComment,Style/Semicolon,Style/StringLiterals
-$ for t in rubocop-erb-0.8 rubocop-erb-0.8-noexclude herb-rubocop-herb; do bin/lint $t --except $X --format emacs cases/marker; done
+$ for t in rubocop-erb rubocop-erb-noexclude herb-rubocop-herb; do bin/lint $t --except $X --format emacs cases/marker; done
 $ bin/lint tk0miya-rubocop-herb --except Herb/Linting,$X --format emacs cases/marker
 ```
 

@@ -8,7 +8,7 @@
 # - results/views/summary.txt: autocorrect で書き換わったファイル、HTML が変わったファイル、
 #   Herb のパースエラーが増えたファイルの数
 #
-# - results/views/TOOL-excluded-cops.txt: rubocop-erb 0.8.2 が ERB から除外している cop だけをかけた結果
+# - results/views/TOOL-excluded-cops.txt: rubocop-erb が ERB から除外している cop だけをかけた結果
 #
 # rubocop-herb は Herb/Linting（herb-lint）を外して、RuboCop の結果だけを比べる。
 
@@ -26,13 +26,13 @@ options_for() {
   return 0
 }
 
-for tool in rubocop-erb-0.7 rubocop-erb-0.8 rubocop-erb-0.8-noexclude herb-rubocop-herb tk0miya-rubocop-herb; do
+for tool in rubocop-erb rubocop-erb-noexclude herb-rubocop-herb tk0miya-rubocop-herb; do
   # shellcheck disable=SC2046
   bin/lint "$tool" $(options_for "$tool") --format offenses work/views 2>/dev/null \
     | grep -E '^[0-9]' > "results/views/$tool.txt"
 done
 
-for tool in rubocop-erb-0.7 rubocop-erb-0.8 herb-rubocop-herb tk0miya-rubocop-herb; do
+for tool in rubocop-erb herb-rubocop-herb tk0miya-rubocop-herb; do
   for mode in safe all; do
     option=$([[ "$mode" == safe ]] && echo -a || echo -A)
     # shellcheck disable=SC2046
@@ -44,9 +44,9 @@ for tool in rubocop-erb-0.7 rubocop-erb-0.8 herb-rubocop-herb tk0miya-rubocop-he
   done
 done
 
-# rubocop-erb 0.8.2 が ERB から除外している cop（Rails/Presence を除く 64 個）だけをかける
-only=$(grep -E '^[A-Z][a-zA-Z]+/[A-Za-z]+:$' tools/rubocop-erb-0.8/erb-noexclude.yml | tr -d : | paste -sd, -)
-bin/lint rubocop-erb-0.8-noexclude --only "$only" --format offenses work/views 2>/dev/null \
-  | grep -E '^[0-9]' > results/views/rubocop-erb-0.8-noexclude-excluded-cops.txt
+# rubocop-erb が ERB から除外している cop（Rails/Presence を除く 71 個）だけをかける
+only=$(grep -E '^[A-Z][a-zA-Z]+/[A-Za-z]+:$' tools/rubocop-erb/erb-noexclude.yml | tr -d : | paste -sd, -)
+bin/lint rubocop-erb-noexclude --only "$only" --format offenses work/views 2>/dev/null \
+  | grep -E '^[0-9]' > results/views/rubocop-erb-noexclude-excluded-cops.txt
 bin/lint tk0miya-rubocop-herb --only "$only" --format offenses work/views 2>/dev/null \
   | grep -E '^[0-9]' > results/views/tk0miya-rubocop-herb-excluded-cops.txt

@@ -21,14 +21,14 @@ tk0miya/rubocop-herb（以下「tk0miya-rubocop-herb」）が、ERB をどう Ru
 
 ## 1. 概要
 
-- ruumba、rubocop-erb 0.8 系と同じく、**文書全体を 1 本の Ruby にする**方式。ただし HTML は空白で埋めるのではなく、元の位置に識別子（`div;` など）として書き込む。`<%=` は `_ =` にして、「出力する」という意味を残す
+- ruumba、rubocop-erb と同じく、**文書全体を 1 本の Ruby にする**方式。ただし HTML は空白で埋めるのではなく、元の位置に識別子（`div;` など）として書き込む。`<%=` は `_ =` にして、「出力する」という意味を残す
 - 文字位置を変えずに変換するので、offense の位置も autocorrect の修正範囲も、そのまま元の ERB に当てられる
 - ファイル全体で除外する cop は 9 個だけ。変換で書いた文字（HTML、区切り、`;`）に反応する cop は、ERB タグに書かれたコードの上の offense だけを報告する。ほかの誤検知は、ERB の構造を見て該当する行だけで cop を無効にする
 - **テンプレートを壊す autocorrect を捨てる仕組み**（`CopCorrectionGuard`）がある。修正を元の ERB に当ててみて、HTML が変わる修正、出力タグの数が変わる修正、Herb のパースエラーが増える修正は適用せず、「autocorrect できない offense」として報告する
 - 文を消す修正で空になったタグは、`Herb/EmptyErbTag` cop が行ごと消す。`<% unused = 1 %>` は、通常の Ruby ファイルと同じく `-a` でタグごと消える
 - `Herb/Linting` cop で herb-lint も同時に実行でき、HTML の構造の誤りも RuboCop の出力に並ぶ（Node.js と `@herb-tools/linter` が必要）。herb-lint の修正も `rubocop -a` / `-A` で適用する
 - `Herb/Formatting` cop は、`.herb.yml` で formatter を有効にしたときだけ herb-format を実行し、`rubocop -A` で整形する
-- 規模は `lib/` の Ruby で 3,660 行（herb-rubocop-herb は 74 行、rubocop-erb 0.8.2 は 386 行）。うち 701 行は herb-lint / herb-format との連携
+- 規模は `lib/` の Ruby で 3,660 行（herb-rubocop-herb は 74 行、rubocop-erb は 464 行）。うち 701 行は herb-lint / herb-format との連携
 
 ### 1.1 方針
 
@@ -84,7 +84,7 @@ div;
    end;
 ```
 
-同じ ERB の `Herb.extract_ruby`（rubocop-erb 0.8 系、herb-rubocop-herb）の出力は次のとおりで、HTML と `<%=` が空白になります。
+同じ ERB の `Herb.extract_ruby`（rubocop-erb、herb-rubocop-herb）の出力は次のとおりで、HTML と `<%=` が空白になります。
 
 ```ruby
 
@@ -133,23 +133,23 @@ ERB は、テキストと `<%=` を `_erbout` への追記という文にコン�
 
 組にしたサンプル 9 組（[repro/cases/marker/](repro/cases/marker/)）では、次のようになりました【実測】（詳しくは [第 1 部 5.2 節](comparison.md#52-erb-として正しいものと直すべきものの区別)）。
 
-- rubocop-erb 0.8.2 の除外を外すと、9 組すべてで正しい側にも直すべき側にも同じ指摘が出る
+- rubocop-erb の除外を外すと、9 組すべてで正しい側にも直すべき側にも同じ指摘が出る
 - herb-rubocop-herb は 48 個の cop を除外し、残りは両方を報告する。9 組中 7 組で正しい側にも指摘が出て、`-A` で正しい側の 5 ファイルの HTML や出力タグを消す
-- rubocop-erb 0.8.2 は 65 個の cop を除外する。直すべき側 9 件のうち 8 件を見逃し、除外しなかった `Style/CombinableLoops` では正しい側にも指摘が出る
+- rubocop-erb は 72 個の cop を除外する。9 組の cop をすべて除外しているので、正しい側に誤検知は出ないが、直すべき側の 9 件もすべて見逃す
 - tk0miya-rubocop-herb は、**直すべき側の 9 件をすべて検出し、正しい側には誤検知を出さない**。`-A` でも正しい側は 1 つも変えない（`Style/StringLiterals` の修正を除く）
 
 直すべき側に `-A` をかけると、tk0miya-rubocop-herb は ERB の構造を保ったまま修正します【実測】。`<% if user %>`⏎`  <% user.touch %>`⏎`<% end %>` は `<% user&.touch %>` に、連続した 2 つの `items.each` は 1 つのループにまとまります（`Style/CombinableLoops`。間のタグは `Herb/EmptyErbTag` が消す）。`<p><% count + 1 %> items</p>` は `<p> items</p>` になります（`Lint/Void` で値を捨てる式が消える）。
 
 属性値や `<script>` の中に書いた分岐とブロックも、本文の文字列が `_a;` になるので、空とは見なされません【実測】。`<div class="<% if !active %>inactive<% else %>active<% end %>">` には `Style/NegatedIfElseCondition` が出ます（修正はガードが捨てる）。`<script>`⏎`<% items.each do |item| %>`⏎`  init();`⏎`<% end %>`⏎`</script>` には `Lint/UnusedBlockArgument` が出て、`-a` で `|_item|` になります。
 
-実際のビュー 333 ファイルでは、0.8.2 が除外している内容の指摘 131 件のうち、妥当な指摘は 23 件でした。tk0miya-rubocop-herb は同じ cop で 22 件を報告し、すべて妥当な指摘でした（[第 1 部 5.4 節](comparison.md#54-実際のビュー実測)）。
+実際のビュー 333 ファイルでは、rubocop-erb が除外している内容の指摘 152 件のうち、妥当な指摘は 23 件でした。tk0miya-rubocop-herb は同じ cop で 22 件を報告し、すべて妥当な指摘でした（[第 1 部 5.4 節](comparison.md#54-実際のビュー実測)）。
 
 ### 3.2 実装の規模【出典】
 
 | | Ruby の取り出し | 誤検知への対策 | 規模（`lib/`） |
 |---|---|---|---|
 | herb-rubocop-herb | `Herb.extract_ruby` | 48 個の cop をファイル全体で除外 | 74 行（`plugin.rb`） |
-| rubocop-erb 0.8.2 | `Herb.extract_ruby` | 65 個の cop をファイル全体で除外 | 386 行 |
+| rubocop-erb | `Herb.extract_ruby` | 72 個の cop をファイル全体で除外 | 464 行 |
 | tk0miya-rubocop-herb | 独自（`RubyRenderer`、415 行） | 9 個の cop をファイル全体で除外する。変換で書いた文字への指摘を除き、ほかは ERB の構造を見て誤検知になる行だけで無効にする | 3,660 行（うち herb-lint / herb-format との連携 701 行） |
 
 - ファイル全体で除外する 9 個は、どれも ERB のファイルとしての性質（どの位置からでも書き始められる、マジックコメントを置かない、ファイル名にロケールが入る、空行が出力になるなど）から ERB に合わない cop で、マーカーでは解決しない（[5.1 節](#51-ファイル全体で除外している-cop)）
@@ -160,15 +160,15 @@ ERB は、テキストと `<%=` を `_erbout` への追記という文にコン�
 ### 3.3 マーカーの限界【実測・出典】
 
 - **前に空白のない短いテキストにはマーカーを置けない**。`_a;` は、テキストの中に空白でない文字から始まる 3 文字（行末なら 2 文字）があれば、そこに置く（`TEXT_MARKER_POSITION`）。なければ、同じテキストの中で前にある空白と合わせて 3 文字（行末なら 2 文字）の位置に置く（`INDENTED_TEXT_MARKER_POSITION`）。`  |<% user.touch %>` の `|` は、インデントと合わせた位置の `_a;` になる【実測】。行頭や ERB タグの直後から書いた `|` 1 文字などは空白のままになり、空白にする方式と同じ誤検知が起きる。[repro/cases/marker/safe_navigation_short.html.erb](repro/cases/marker/safe_navigation_short.html.erb)（`<% if user %>` の本文が、行頭から書いた `|<% user.touch %>`）には、tk0miya-rubocop-herb でも `Style/SafeNavigation` が出る。`<% if user %>|<% user.touch %><% end %>` のように 1 行に書いても同じ【実測】。属性値の中の短い文字列（`class="<% if a %>on<% else %>off<% end %>"` の `on`）も同じく空白になる。行単位の無効化は、`Lint/EmptyBlock` などについてこの穴を塞いでいるが、`Style/SafeNavigation` などは塞いでいない
-- **`_ =` が隠す指摘がある**。`<%= x.camelize if x %>` は `_ = x.camelize if x` になり、`Style/SafeNavigation` の対象にならない。実際のビューでは 1 件あり、0.8.2 の除外を外すと出る
+- **`_ =` が隠す指摘がある**。`<%= x.camelize if x %>` は `_ = x.camelize if x` になり、`Style/SafeNavigation` の対象にならない。実際のビューでは 1 件あり、rubocop-erb の除外を外すと出る
 - **メッセージに `_ =` が出る**。`Style/IdenticalConditionalBranches` は「Move `_ = user.name` out of the conditional.」と報告する
 
 ### 3.4 評価【推測】
 
 - `Herb.extract_ruby` で生じる誤検知は、cop の側の問題ではなく、変換で ERB の意味（出力する、HTML がある）を落としたことの帰結。落とした情報は cop からは取り戻せないので、ERB として正しいものと直すべきものは原理的に区別できない。除外は「誤検知を消す」ことではなく、「その cop が見つけるはずの問題ごと捨てる」ことになる
 - tk0miya-rubocop-herb は、ERB のコンパイル結果にある文を `_ =` と `_a;` で残し、Ruby の上で ERB と同じ文の数と値の使われ方を再現している。誤検知の原因が変換の段階で消えるので、cop を除外せずに済み、妥当な指摘が残る。autocorrect も、ERB の構造を変える修正が提案されなくなる
-- 実装の規模は、herb-rubocop-herb の約 49 倍、0.8.2 の約 9 倍（herb-lint / herb-format との連携を除くと、約 40 倍と約 8 倍）。それでも、除外で済ませる方式では、除外の一覧が「ERB で誤検知になる cop」をすべて把握している必要があり、RuboCop に cop が増えるたびに追いかけることになる。`NewCops: enable` の利用者には、除外の一覧に入る前の新しい cop の誤検知がそのまま届く。変換で意味を残す方式は、未知の cop にも同じ Ruby を見せるので、この追いかけっこが小さくなる
-- 一方で、変換が複雑なぶん、`ReparsedEquivalence` のような RuboCop 側の仕組みと噛み合わせる処理が要る（[2.3 節](#23-ast-の書き換え出典)）。0.8 系は `Herb.extract_ruby` の結果をそのまま RuboCop に渡すので、この種の処理は要らない
+- 実装の規模は、herb-rubocop-herb の約 49 倍、rubocop-erb の約 8 倍（herb-lint / herb-format との連携を除くと、約 40 倍と約 6 倍）。それでも、除外で済ませる方式では、除外の一覧が「ERB で誤検知になる cop」をすべて把握している必要があり、RuboCop に cop が増えるたびに追いかけることになる。`NewCops: enable` の利用者には、除外の一覧に入る前の新しい cop の誤検知がそのまま届く。変換で意味を残す方式は、未知の cop にも同じ Ruby を見せるので、この追いかけっこが小さくなる
+- 一方で、変換が複雑なぶん、`ReparsedEquivalence` のような RuboCop 側の仕組みと噛み合わせる処理が要る（[2.3 節](#23-ast-の書き換え出典)）。rubocop-erb は `Herb.extract_ruby` の結果をそのまま RuboCop に渡すので、この種の処理は要らない
 - マーカーは万能ではない。短いテキストの穴と、`_ =` が隠す指摘があり、それぞれ行単位の無効化と見逃しとして残っている
 
 ## 4. RuboCop との連携【出典】
@@ -176,7 +176,7 @@ ERB は、テキストと `<%=` を `_erbout` への追記という文にコン�
 - LintRoller プラグインとして読み込まれ、RuboCop の ruby_extractors API に `Extractor` を登録する（`lib/rubocop/herb/plugin.rb`）
 - `Extractor` は `[{ offset: 0, processed_source: … }]`、つまり **ファイル全体を 1 つの fragment** として返す（`lib/rubocop/herb/extractor.rb`）
 - 文字位置が元の ERB と一致しているので、offense の位置も autocorrect の修正範囲も、変換せずに元のファイルに適用できる
-- ruby_extractors API では 1 つの fragment が元ファイル上の連続した 1 区間でなければならない（[第 1 部 3.2 節](comparison.md#32-rubocop-erb-07-系)）。tk0miya-rubocop-herb はファイル全体を 1 区間にすることで、タグを跨いだ構文を 1 つの AST にしている
+- ruby_extractors API では 1 つの fragment が元ファイル上の連続した 1 区間でなければならない（[第 1 部 4 章](comparison.md#rubocop-の-ruby_extractors-と-offset-0出典)）。tk0miya-rubocop-herb はファイル全体を 1 区間にすることで、タグを跨いだ構文を 1 つの AST にしている
 - エラーの表示は、変換後の Ruby ではなく元の ERB の行になる。RuboCop は、extractor が返した fragment で見つかった offense の範囲を、元のファイルのバッファに付け替えてから報告する（`RuboCop::Cop::Base#range_for_original`。[第 1 部 5.5 節](comparison.md#55-指摘の表示実測出典)）
 - RuboCop と同じプロセス内で動く。ruumba のように一時ファイルや子プロセスを使わない
 - ERB では `--disable-uncorrectable` も無効にする（挿入される `# rubocop:todo` コメントがテンプレートを壊すため）
@@ -191,7 +191,7 @@ tk0miya-rubocop-herb は、ERB で誤検知になる cop を 3 つの方法で�
 
 `Layout/CommentIndentation`, `Layout/EmptyLineAfterMagicComment`, `Layout/IndentationConsistency`, `Layout/InitialIndentation`, `Layout/LeadingEmptyLines`, `Layout/TrailingEmptyLines`, `Metrics/BlockLength`, `Naming/FileName`, `Style/FrozenStringLiteralComment`
 
-`Naming/FileName` は、ロケールなどを含むテンプレートの名前（`show.pt-BR.html.erb` など）を snake_case でないと報告するため除外しています。`Layout/EmptyLineAfterMagicComment` は、`<%# encoding: utf-8 -%>` の後ろに挿入する空行がテンプレートの出力を変えるうえ、herb-format がその空行を消すので除外しています。ERB の空行は herb-lint と herb-format に任せます。rubocop-erb は 0.7 系が 53 個、0.8 系が 65 個、herb-rubocop-herb は 48 個、ruumba の推奨設定は 5 個です。`Lint/Syntax`、`Lint/UselessAssignment`、`Lint/Void` は除外していません。
+`Naming/FileName` は、ロケールなどを含むテンプレートの名前（`show.pt-BR.html.erb` など）を snake_case でないと報告するため除外しています。`Layout/EmptyLineAfterMagicComment` は、`<%# encoding: utf-8 -%>` の後ろに挿入する空行がテンプレートの出力を変えるうえ、herb-format がその空行を消すので除外しています。ERB の空行は herb-lint と herb-format に任せます。rubocop-erb は 72 個、herb-rubocop-herb は 48 個、ruumba の推奨設定は 5 個です。`Lint/Syntax`、`Lint/UselessAssignment`、`Lint/Void` は除外していません。
 
 ### 5.2 変換で書いた文字への指摘を除く cop
 
@@ -285,7 +285,7 @@ ERB タグに跨がる構造では Layout 系の cop を無効にしているの
 - 検査は cop ごとの修正に対して行う。RuboCop が複数の cop の修正を 1 つにまとめた結果は検査しない
 - ERB タグの中身は比べていないので、HTML と出力タグの数とパースエラーが変わらなければ、2 つのタグを 1 つにつなげる修正も通る【出典】
 
-rubocop-erb 0.8 系の検査（修正の範囲が 1 つのタグの Ruby に収まるか）と比べると、修正後の ERB そのものを見るので、範囲がタグの中に収まっていても出力タグを消す修正は止められます。一方で、範囲がタグの外に掛かっていても、HTML と出力タグとパースエラーが変わらない修正は通します。
+rubocop-erb の検査（修正の範囲が 1 つのタグの Ruby に収まり、タグの区切りが変わらないか）と比べると、修正後の ERB そのものを見るので、範囲がタグの中に収まっていても出力タグを消す修正は止められます。一方で、範囲がタグの外に掛かっていても、HTML と出力タグとパースエラーが変わらない修正は通します。
 
 ### 6.2 ガードが捨てた修正【実測】
 

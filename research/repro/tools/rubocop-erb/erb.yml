@@ -1,4 +1,4 @@
-# rubocop-erb 0.7.2 用
+# rubocop-erb 用
 plugins:
   - rubocop-erb
 AllCops:

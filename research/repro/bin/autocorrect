@@ -42,4 +42,4 @@ cp -R "$work/orig/." "$work/corrected/"
 bin/lint "$tool" "${options[@]}" "$work/corrected" > "$work/output.txt" || true
 
 diff -ru "$work/orig" "$work/corrected" || true
-BUNDLE_GEMFILE="$PWD/tools/rubocop-erb-0.8/Gemfile" bundle exec ruby bin/html_changes.rb "$work/orig" "$work/corrected"
+BUNDLE_GEMFILE="$PWD/tools/rubocop-erb/Gemfile" bundle exec ruby bin/html_changes.rb "$work/orig" "$work/corrected"
