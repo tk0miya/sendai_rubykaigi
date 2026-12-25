@@ -241,8 +241,6 @@ cases/erb_comment/after_if.html.erb:1:1: C: Style/FrozenStringLiteralComment: Mi
 cases/erb_comment/after_if.html.erb:2:6: C: Layout/InitialIndentation: Indentation of first line in file detected.
 cases/erb_comment/after_if.html.erb:2:6: C: Layout/LeadingEmptyLines: Unnecessary blank line at the beginning of the source.
 cases/erb_comment/after_if.html.erb:2:6: C: Style/IfWithSemicolon: Do not use `if 'hello';` - use a ternary operator instead.
-cases/erb_comment/after_if.html.erb:2:6: W: Lint/EmptyConditionalBody: Avoid `if` branches without a body.
-cases/erb_comment/after_if.html.erb:2:9: W: Lint/LiteralAsCondition: Literal `'hello'` appeared as a condition.
 cases/erb_comment/after_if.html.erb:2:16: C: [Correctable] Layout/ExtraSpacing: Unnecessary spacing detected.
 cases/erb_comment/after_if.html.erb:2:16: C: Layout/SpaceBeforeSemicolon: Space found before semicolon.
 cases/erb_comment/after_if.html.erb:2:18: C: Style/Semicolon: Do not use semicolons to terminate expressions.
@@ -256,7 +254,6 @@ cases/erb_comment/after_if.html.erb:5:1: C: Layout/TrailingWhitespace: Trailing 
 cases/erb_comment/empty_if.html.erb:1:1: C: Style/FrozenStringLiteralComment: Missing frozen string literal comment.
 cases/erb_comment/empty_if.html.erb:1:4: C: Layout/InitialIndentation: Indentation of first line in file detected.
 cases/erb_comment/empty_if.html.erb:1:4: C: Style/IfWithSemicolon: Do not use `if some_error;` - use a ternary operator instead.
-cases/erb_comment/empty_if.html.erb:1:4: W: Lint/EmptyConditionalBody: Avoid `if` branches without a body.
 cases/erb_comment/empty_if.html.erb:1:17: C: [Correctable] Layout/ExtraSpacing: Unnecessary spacing detected.
 cases/erb_comment/empty_if.html.erb:1:17: C: Layout/SpaceBeforeSemicolon: Space found before semicolon.
 cases/erb_comment/empty_if.html.erb:1:19: C: Style/Semicolon: Do not use semicolons to terminate expressions.
@@ -271,8 +268,6 @@ cases/erb_comment/indent.html.erb:3:1: C: Layout/TrailingWhitespace: Trailing wh
 cases/erb_comment/indent.html.erb:4:8: C: Layout/InitialIndentation: Indentation of first line in file detected.
 cases/erb_comment/indent.html.erb:4:8: C: Layout/LeadingEmptyLines: Unnecessary blank line at the beginning of the source.
 cases/erb_comment/indent.html.erb:4:8: C: Style/IfWithSemicolon: Do not use `if 'hello';` - use a ternary operator instead.
-cases/erb_comment/indent.html.erb:4:8: W: Lint/EmptyConditionalBody: Avoid `if` branches without a body.
-cases/erb_comment/indent.html.erb:4:11: W: Lint/LiteralAsCondition: Literal `'hello'` appeared as a condition.
 cases/erb_comment/indent.html.erb:4:18: C: [Correctable] Layout/ExtraSpacing: Unnecessary spacing detected.
 cases/erb_comment/indent.html.erb:4:18: C: Layout/SpaceBeforeSemicolon: Space found before semicolon.
 cases/erb_comment/indent.html.erb:4:20: C: Style/Semicolon: Do not use semicolons to terminate expressions.
@@ -287,7 +282,6 @@ cases/erb_comment/indent.html.erb:9:1: C: Layout/TrailingWhitespace: Trailing wh
 cases/erb_comment/leading.html.erb:1:1: C: Style/FrozenStringLiteralComment: Missing frozen string literal comment.
 cases/erb_comment/leading.html.erb:1:50: C: Layout/InitialIndentation: Indentation of first line in file detected.
 cases/erb_comment/leading.html.erb:1:50: C: Style/IfWithSemicolon: Do not use `if 'hello';` - use a ternary operator instead.
-cases/erb_comment/leading.html.erb:1:53: W: Lint/LiteralAsCondition: Literal `'hello'` appeared as a condition.
 cases/erb_comment/leading.html.erb:1:60: C: [Correctable] Layout/ExtraSpacing: Unnecessary spacing detected.
 cases/erb_comment/leading.html.erb:1:60: C: Layout/SpaceBeforeSemicolon: Space found before semicolon.
 cases/erb_comment/leading.html.erb:1:63: C: Layout/ExtraSpacing: Unnecessary spacing detected.
@@ -297,13 +291,13 @@ cases/erb_comment/leading.html.erb:1:76: C: Style/Semicolon: Do not use semicolo
 cases/erb_comment/multiline_comment.html.erb:1:1: C: Layout/TrailingWhitespace: Trailing whitespace detected.
 cases/erb_comment/multiline_comment.html.erb:1:1: C: Style/FrozenStringLiteralComment: Missing frozen string literal comment.
 cases/erb_comment/multiline_comment.html.erb:2:1: C: Layout/TrailingWhitespace: Trailing whitespace detected.
-cases/erb_comment/multiline_comment.html.erb:3:1: C: [Correctable] Layout/TrailingWhitespace: Trailing whitespace detected.
+cases/erb_comment/multiline_comment.html.erb:2:5: W: Lint/MissingCopEnableDirective: Re-enable Lint/LiteralAsCondition cop with `# rubocop:enable` after disabling it.
+cases/erb_comment/multiline_comment.html.erb:3:1: C: Layout/TrailingWhitespace: Trailing whitespace detected.
 cases/erb_comment/multiline_comment.html.erb:4:1: C: Layout/TrailingWhitespace: Trailing whitespace detected.
 cases/erb_comment/multiline_comment.html.erb:5:6: C: Layout/InitialIndentation: Indentation of first line in file detected.
 cases/erb_comment/multiline_comment.html.erb:5:6: C: Layout/LeadingEmptyLines: Unnecessary blank line at the beginning of the source.
 cases/erb_comment/multiline_comment.html.erb:5:6: C: Style/IfWithSemicolon: Do not use `if 'hello';` - use a ternary operator instead.
 cases/erb_comment/multiline_comment.html.erb:5:6: W: Lint/EmptyConditionalBody: Avoid `if` branches without a body.
-cases/erb_comment/multiline_comment.html.erb:5:9: W: Lint/LiteralAsCondition: Literal `'hello'` appeared as a condition.
 cases/erb_comment/multiline_comment.html.erb:5:16: C: [Correctable] Layout/ExtraSpacing: Unnecessary spacing detected.
 cases/erb_comment/multiline_comment.html.erb:5:16: C: Layout/SpaceBeforeSemicolon: Space found before semicolon.
 cases/erb_comment/multiline_comment.html.erb:5:18: C: Style/Semicolon: Do not use semicolons to terminate expressions.
@@ -357,7 +351,6 @@ cases/erb_comment/trailing_in_tag.html.erb:5:1: C: Layout/TrailingWhitespace: Tr
 cases/erb_comment/trailing.html.erb:1:1: C: Style/FrozenStringLiteralComment: Missing frozen string literal comment.
 cases/erb_comment/trailing.html.erb:1:4: C: Layout/InitialIndentation: Indentation of first line in file detected.
 cases/erb_comment/trailing.html.erb:1:4: C: Style/IfWithSemicolon: Do not use `if 'hello';` - use a ternary operator instead.
-cases/erb_comment/trailing.html.erb:1:7: W: Lint/LiteralAsCondition: Literal `'hello'` appeared as a condition.
 cases/erb_comment/trailing.html.erb:1:14: C: [Correctable] Layout/ExtraSpacing: Unnecessary spacing detected.
 cases/erb_comment/trailing.html.erb:1:14: C: Layout/SpaceBeforeSemicolon: Space found before semicolon.
 cases/erb_comment/trailing.html.erb:1:17: C: Layout/ExtraSpacing: Unnecessary spacing detected.
@@ -881,7 +874,7 @@ cases/output/two_tags_line.html.erb:1:46: C: Style/Semicolon: Do not use semicol
 cases/output/two_tags_line.html.erb:1:47: C: Layout/TrailingWhitespace: Trailing whitespace detected.
 cases/rubocop_disable/erb_comment.html.erb:1:1: C: Layout/TrailingWhitespace: Trailing whitespace detected.
 cases/rubocop_disable/erb_comment.html.erb:1:1: C: Style/FrozenStringLiteralComment: Missing frozen string literal comment.
-cases/rubocop_disable/erb_comment.html.erb:2:5: C: [Correctable] Style/StringLiterals: Prefer single-quoted strings when you don't need string interpolation or special symbols.
+cases/rubocop_disable/erb_comment.html.erb:1:3: W: Lint/MissingCopEnableDirective: Re-enable Style/StringLiterals cop with `# rubocop:enable` after disabling it.
 cases/rubocop_disable/erb_comment.html.erb:2:5: C: Layout/InitialIndentation: Indentation of first line in file detected.
 cases/rubocop_disable/erb_comment.html.erb:2:5: C: Layout/LeadingEmptyLines: Unnecessary blank line at the beginning of the source.
 cases/rubocop_disable/erb_comment.html.erb:2:8: C: [Correctable] Layout/ExtraSpacing: Unnecessary spacing detected.

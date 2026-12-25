@@ -33,25 +33,14 @@
  <% end %>
 --- cases/control_flow/single_line_block.html.erb
 +++ cases/control_flow/single_line_block.html.erb
-@@ -1 +1,3 @@
+@@ -1 +1 @@
 -<%= cache "fragment" do %>This bit is cached<% end %>
-+<%= cache 'fragment' do
-+ %>This bit is cached<% 
-+end %>
++<%= cache 'fragment' do %>This bit is cached<% end %>
 --- cases/control_flow/single_line_block_in_tag.html.erb
 +++ cases/control_flow/single_line_block_in_tag.html.erb
-@@ -1 +1,3 @@
+@@ -1 +1 @@
 -<%= link_to(user_path(user)) do "Profile" end %>
-+<%= link_to(user_path(user)) do
-+ 'Profile' 
-+end %>
---- cases/control_flow/single_line_link_to.html.erb
-+++ cases/control_flow/single_line_link_to.html.erb
-@@ -1 +1,3 @@
--<%= link_to(user_path(user)) do %>Profile<% end %>
-+<%= link_to(user_path(user)) do
-+ %>Profile<% 
-+end %>
++<%= link_to(user_path(user)) do 'Profile' end %>
 --- cases/control_flow/unused_block_arg_output.html.erb
 +++ cases/control_flow/unused_block_arg_output.html.erb
 @@ -1,3 +1,3 @@
@@ -157,12 +146,6 @@
 @@ -1 +1 @@
 -<%= "hello" %>
 +<%= 'hello' %>
---- cases/rubocop_disable/erb_comment.html.erb
-+++ cases/rubocop_disable/erb_comment.html.erb
-@@ -1,2 +1,2 @@
- <%# rubocop:disable Style/StringLiterals %>
--<%= "a" %>
-+<%= 'a' %>
 --- cases/rubocop_disable/multiline_range.html.erb
 +++ cases/rubocop_disable/multiline_range.html.erb
 @@ -5,4 +5,4 @@

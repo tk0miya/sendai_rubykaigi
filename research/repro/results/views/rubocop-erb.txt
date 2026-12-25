@@ -3,12 +3,9 @@
 13   Layout/SpaceInsideBlockBraces [Safe Correctable]
 13   Style/HashSyntax [Safe Correctable]
 13   Style/QuotedSymbols [Safe Correctable]
-10   Style/SingleLineDoEndBlock [Safe Correctable]
 10   Style/StringLiteralsInInterpolation [Safe Correctable]
 8    Layout/SpaceInsideArrayLiteralBrackets [Safe Correctable]
-8    Style/BlockDelimiters [Safe Correctable]
 3    Lint/AssignmentInCondition [Unsafe Correctable]
-3    Naming/FileName
 2    Layout/SpaceBeforeFirstArg [Safe Correctable]
 2    Lint/LiteralAsCondition [Safe Correctable]
 2    Naming/VariableNumber
@@ -25,4 +22,4 @@
 1    Style/SafeNavigationChainLength
 1    Style/StringConcatenation [Unsafe Correctable]
 1    Style/TernaryParentheses [Safe Correctable]
-763  Total in 151 files
+742  Total in 145 files
