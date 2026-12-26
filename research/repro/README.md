@@ -34,8 +34,8 @@ research の文書で挙げた挙動を確かめるための、検証用 ERB と
 |---|---|---|
 | `erb_lint-all` | erb_lint 0.9.0 の Rubocop linter | 全 cop を有効（`tools/erb_lint/all_cops.yml`） |
 | `erb_lint-recommended` | 同上 | README の推奨どおりに cop を無効化（`tools/erb_lint/recommended.yml`。rubocop-rails を入れていないので `Rails/OutputSafety` は除く） |
-| `rubocop-erb` | rubocop-erb 0.10.0（`Herb.extract_ruby` で文書全体） | `tools/rubocop-erb/erb.yml` |
-| `rubocop-erb-noexclude` | 同上 | rubocop-erb が ERB から除外している 72 個の cop のうち、`Rails/Presence` を除く 71 個の除外を外す（`tools/rubocop-erb/erb-noexclude.yml`） |
+| `rubocop-erb` | rubocop-erb 0.11.0（`Herb.extract_ruby` で文書全体） | `tools/rubocop-erb/erb.yml` |
+| `rubocop-erb-noexclude` | 同上 | rubocop-erb が ERB から除外している 74 個の cop のうち、`Rails/Presence` を除く 73 個の除外を外す（`tools/rubocop-erb/erb-noexclude.yml`） |
 | `herb-rubocop-herb` | [marcoroth/herb#2260](https://github.com/marcoroth/herb/pull/2260) の rubocop-herb（`d0323df`） | `tools/herb-rubocop-herb/pr.yml` |
 | `ruumba` | ruumba 0.1.17 | README の推奨設定（`tools/ruumba/.ruumba.yml`） |
 | `tk0miya-rubocop-herb` | tk0miya/rubocop-herb `c0acab8ed547d2fe9ca2a3d50ad602843d12282c`（`Gemfile.lock` は `4cbe906` のもの） | リポジトリの `config/develop/rubocop.yml` を継承（`tools/tk0miya-rubocop-herb/tk.yml`） |
@@ -110,7 +110,7 @@ $ bin/fetch-views && bin/record-views
 | `results/autocorrect/summary.txt` | 書き換わったファイル、HTML が変わったファイル、パースエラーが増えたファイルの数 |
 | `results/views/TOOL.txt` | 実際のビューでの cop ごとの offense の数 |
 | `results/views/TOOL-safe.txt`, `TOOL-all.txt` | `-a`、`-A` の後に残る offense の数 |
-| `results/views/TOOL-excluded-cops.txt` | rubocop-erb が ERB から除外している 71 個の cop だけをかけた結果 |
+| `results/views/TOOL-excluded-cops.txt` | rubocop-erb が ERB から除外している 73 個の cop だけをかけた結果 |
 | `results/views/summary.txt` | 実際のビューでの autocorrect の集計 |
 
 ツールの版やケースを変えたら、記録し直して `git diff results/` で変化を確かめます。

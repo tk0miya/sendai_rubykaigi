@@ -81,13 +81,13 @@ _erbout = +''; _erbout.<< "<p>Hello, ".freeze; _erbout.<<(( user.name ).to_s); _
 | sorbet_erb / sorbet_view | × | ○ | × | ○ | × | ○ (注釈が必要) |
 | erblint-github | ○ (a11y 16 ルール) | × | × | × | △ | × |
 
-利用状況（rubygems.org、2026-12-25 時点の累計 DL）【出典】
+利用状況（rubygems.org、2026-12-26 時点の累計 DL）【出典】
 
 | gem | 最新 | 累計 DL |
 |---|---|---|
-| erb_lint | 0.9.0 | 2,405 万 |
+| erb_lint | 0.9.0 | 2,406 万 |
 | herb | 0.11.3 | 348 万 |
-| rubocop-erb | 0.10.0 | 112 万 |
+| rubocop-erb | 0.11.0 | 112 万 |
 | ruumba | 0.1.17 | 53 万 |
 | tk0miya-rubocop-herb（tk0miya） | 未公開 | - |
 
@@ -256,24 +256,27 @@ ERB では、本文が HTML だけの `if` やブロックはごく普通に書�
 ### 4.2 rubocop-erb
 
 - リポジトリ: https://github.com/r7kamura/rubocop-erb
-- 対象: 0.10.0（2026-12-24）
+- 対象: 0.11.0（2026-12-26）
 
 #### 特徴【出典】
 
 - `Herb.extract_ruby` で文書全体を変換する（[r7kamura/rubocop-erb#70](https://github.com/r7kamura/rubocop-erb/pull/70)。作者は Cody Cutrer 氏（Instructure））。タグを跨いだ構文を扱え、`Lint/Syntax` で `end` の抜けも検出する
 - herb の版によって ERB タグの列の単位（バイト / 文字）が違っても、マルチバイト文字を含む行の修正が捨てられないように、バイト単位の範囲から文字位置を計算する（[#74](https://github.com/r7kamura/rubocop-erb/pull/74)）
 - `<%# … %>` に書いた `rubocop:` の無効化コメントに対応している（[#105](https://github.com/r7kamura/rubocop-erb/pull/105)）。README は、行末、次の文（`rubocop:disable-next`。RuboCop 1.90 以降）、範囲（`disable` 〜 `enable`）の 3 つの書き方を案内している
-- 除外する cop は、HTML が見えないことで誤検知になるものを中心に選んでいる。`Rails/Presence`（[#77](https://github.com/r7kamura/rubocop-erb/pull/77)。`<% if a.present? %><%= a %><% end %>` が `if a.present?; a; end` に見える）、`Layout/EmptyLines` と `Layout/MultilineBlockLayout`（[#81](https://github.com/r7kamura/rubocop-erb/pull/81), [#82](https://github.com/r7kamura/rubocop-erb/pull/82)）、`Style/SingleLineDoEndBlock`、`Style/BlockDelimiters`、`Style/CombinableLoops` など（[#86](https://github.com/r7kamura/rubocop-erb/pull/86)）、`Naming/FileName`（[#90](https://github.com/r7kamura/rubocop-erb/pull/90)）、`Metrics/BlockLength`（[#103](https://github.com/r7kamura/rubocop-erb/pull/103)）
+- タグの中の行末に書いた Ruby のコメントは、タグの終わり（`%>` の手前）で切ってから RuboCop に渡す。`Herb.extract_ruby` がタグの終わりに補う `;` がコメントに入らないので、そこに無効化コメントを書いても `Lint/CopDirectiveSyntax` は出ない（[#114](https://github.com/r7kamura/rubocop-erb/pull/114)）
+- `.herb` のファイルも `.erb` と同じように検査する（[#115](https://github.com/r7kamura/rubocop-erb/pull/115)）
+- 除外する cop は、HTML が見えないことで誤検知になるものを中心に選んでいる。`Rails/Presence`（[#77](https://github.com/r7kamura/rubocop-erb/pull/77)。`<% if a.present? %><%= a %><% end %>` が `if a.present?; a; end` に見える）、`Layout/EmptyLines` と `Layout/MultilineBlockLayout`（[#81](https://github.com/r7kamura/rubocop-erb/pull/81), [#82](https://github.com/r7kamura/rubocop-erb/pull/82)）、`Style/SingleLineDoEndBlock`、`Style/BlockDelimiters`、`Style/CombinableLoops` など（[#86](https://github.com/r7kamura/rubocop-erb/pull/86)）、`Naming/FileName`（[#90](https://github.com/r7kamura/rubocop-erb/pull/90)）、`Metrics/BlockLength`（[#103](https://github.com/r7kamura/rubocop-erb/pull/103)）、`Style/RedundantAssignment` と `Style/RedundantReturn`（[#111](https://github.com/r7kamura/rubocop-erb/pull/111)）
 - PR #70 の説明では、除外した cop は「ERB の文脈を理解させる PR で、今後有効に戻す」としている
 
 #### 仕組み【出典】
 
-`lib/rubocop/erb/ruby_extractor.rb`（`lib/` 全体で 464 行）。
+`lib/rubocop/erb/ruby_extractor.rb`（`lib/` 全体で 473 行）。
 
-- `.erb` のファイルで `Herb.extract_ruby` を呼び、ファイル全体を 1 つの fragment（`offset: 0`）として返す。変換の結果は herb-rubocop-herb と同じで、`<%= foo %>` は `foo  ;`、HTML は空白、`<%# … %>` と `<% # … %>` の中身も空白になる（[1 章](#1-erb-から-ruby-を取り出す-2-つの方式)）。autocorrect には RuboCop 1.84.0 以降が要る（[4 章の冒頭](#rubocop-の-ruby_extractors-と-offset-0出典)）
+- `.erb` と `.herb` のファイルで `Herb.extract_ruby` を呼び、ファイル全体を 1 つの fragment（`offset: 0`）として返す。変換の結果は herb-rubocop-herb と同じで、`<%= foo %>` は `foo  ;`、HTML は空白、`<%# … %>` と `<% # … %>` の中身も空白になる（[1 章](#1-erb-から-ruby-を取り出す-2-つの方式)）。autocorrect には RuboCop 1.84.0 以降が要る（[4 章の冒頭](#rubocop-の-ruby_extractors-と-offset-0出典)）
 - HTML のマルチバイト文字は、`extract_ruby` が出すバイト数の空白を 1 文字の空白に戻し、文字位置を元の ERB と揃える
 - `ERBSource`（`ProcessedSource` のサブクラス）が、元の ERB を持ち、`Herb.lex` で得た区切り（`<%` と `%>`）の位置から、各 ERB タグの範囲を引けるようにする
 - `ERBSource` は、中身が `# rubocop:` で始まる `<%# … %>` を、Ruby のコメント（`Parser::Source::Comment`）として `comments` に足す。変換後の Ruby では空白のままなので、`<%#` の右側に別のタグや HTML があっても、後ろのコードはコメントにならない
+- `ERBSource` は、タグの中の行末に書いた Ruby のコメントを、同じ行の `%>` の手前までに縮めて `comments` に入れる
 - CRLF のファイルは、Parser のバッファに合わせて LF に揃えてから位置を計算する
 
 autocorrect の検査は `lib/rubocop/erb/corrector.rb` で、`RuboCop::Cop::Corrector` に prepend されます。
@@ -288,11 +291,11 @@ autocorrect の検査は `lib/rubocop/erb/corrector.rb` で、`RuboCop::Cop::Cor
 
 #### 除外している cop【出典】
 
-`config/default.yml` で、`AllCops/Include` に `**/*.erb` を加え、次の 72 個の cop を `**/*.erb` から除外しています。
+`config/default.yml` で、`AllCops/Include` に `**/*.erb` と `**/*.herb` を加え、次の 74 個の cop を `**/*.{erb,herb}` から除外しています。
 
 - Layout 39 個: `ArgumentAlignment`, `ArrayAlignment`, `BlockAlignment`, `CaseIndentation`, `ClosingParenthesisIndentation`, `CommentIndentation`, `ElseAlignment`, `EmptyLineAfterGuardClause`, `EmptyLines`, `EmptyLinesAroundBlockBody`, `EndAlignment`, `ExtraSpacing`, `FirstArgumentIndentation`, `FirstArrayElementIndentation`, `FirstArrayElementLineBreak`, `FirstHashElementIndentation`, `FirstHashElementLineBreak`, `FirstMethodArgumentLineBreak`, `FirstParameterIndentation`, `HashAlignment`, `IndentationConsistency`, `IndentationWidth`, `InitialIndentation`, `LeadingEmptyLines`, `LineEndStringConcatenationIndentation`, `LineLength`, `MultilineArrayBraceLayout`, `MultilineAssignmentLayout`, `MultilineBlockLayout`, `MultilineHashBraceLayout`, `MultilineMethodCallBraceLayout`, `MultilineMethodCallIndentation`, `MultilineMethodDefinitionBraceLayout`, `MultilineOperationIndentation`, `ParameterAlignment`, `RescueEnsureAlignment`, `SpaceBeforeSemicolon`, `TrailingEmptyLines`, `TrailingWhitespace`
 - Lint 9 個: `DuplicateBranch`, `EmptyBlock`, `EmptyConditionalBody`, `EmptyEnsure`, `EmptyFile`, `EmptyInPattern`, `EmptyWhen`, `SuppressedException`, `Void`
-- Style 21 個: `BlockDelimiters`, `CombinableLoops`, `EmptyElse`, `FrozenStringLiteralComment`, `IdenticalConditionalBranches`, `IfInsideElse`, `IfUnlessModifier`, `IfWithSemicolon`, `MultilineTernaryOperator`, `NestedTernaryOperator`, `Next`, `OneLineConditional`, `RedundantCondition`, `RescueModifier`, `SafeNavigation`, `Semicolon`, `SingleLineDoEndBlock`, `SoleNestedConditional`, `SymbolProc`, `WhileUntilDo`, `WhileUntilModifier`
+- Style 23 個: `BlockDelimiters`, `CombinableLoops`, `EmptyElse`, `FrozenStringLiteralComment`, `IdenticalConditionalBranches`, `IfInsideElse`, `IfUnlessModifier`, `IfWithSemicolon`, `MultilineTernaryOperator`, `NestedTernaryOperator`, `Next`, `OneLineConditional`, `RedundantAssignment`, `RedundantCondition`, `RedundantReturn`, `RescueModifier`, `SafeNavigation`, `Semicolon`, `SingleLineDoEndBlock`, `SoleNestedConditional`, `SymbolProc`, `WhileUntilDo`, `WhileUntilModifier`
 - `Metrics/BlockLength`、`Naming/FileName`、`Rails/Presence`
 
 `Lint/Syntax` と `Lint/UselessAssignment` は除外していません。`Style/ConditionalAssignment` も除外していないので、各分岐で変数に代入するテンプレートには指摘が出ます（[5.1 節](#51-検証用-erb-での結果実測)の `control_flow/cond_assign`）。
@@ -533,7 +536,7 @@ rubocop-erb だけに出る cop はありません。rubocop-erb の 742 件の�
 
 #### rubocop-erb の除外で何が消えているか
 
-rubocop-erb が `**/*.erb` から除外している 72 個の cop のうち 71 個（`Rails/Presence` は rubocop-rails を入れていないので除く）だけを、除外を外した設定（[repro/tools/rubocop-erb/erb-noexclude.yml](repro/tools/rubocop-erb/erb-noexclude.yml)。`bin/lint rubocop-erb-noexclude`）と tk0miya-rubocop-herb でかけました。71 個の cop で、除外を外した rubocop-erb は 9,331 件、tk0miya-rubocop-herb は 282 件です。
+rubocop-erb が `**/*.{erb,herb}` から除外している 74 個の cop のうち 73 個（`Rails/Presence` は rubocop-rails を入れていないので除く）だけを、除外を外した設定（[repro/tools/rubocop-erb/erb-noexclude.yml](repro/tools/rubocop-erb/erb-noexclude.yml)。`bin/lint rubocop-erb-noexclude`）と tk0miya-rubocop-herb でかけました。73 個の cop で、除外を外した rubocop-erb は 9,331 件、tk0miya-rubocop-herb は 282 件です。
 
 内容に関わる cop の結果です。妥当かどうかは、1 件ずつテンプレートを見て判断しました。
 
@@ -604,13 +607,15 @@ rubocop-erb が `**/*.erb` から除外している 72 個の cop のうち 71 �
 |---|---|---|---|---|
 | `erb_comment` | `<%# rubocop:disable Style/StringLiterals %>` | 効く | 効かない | 効く |
 | `ruby_comment_tag` | `<% # rubocop:disable Style/StringLiterals %>` | 効かない | 効かない | 効くが、`Lint/CopDirectiveSyntax` が出る |
-| `trailing_ruby_comment` | `<% x = "b" # rubocop:disable Style/StringLiterals %>` | その行に効くが、`Lint/CopDirectiveSyntax` が出る | その行に効くが、`Lint/CopDirectiveSyntax` が出る | その行に効くが、`Lint/CopDirectiveSyntax` が出る |
-| `trailing_ruby_comment_output` | `<%= "a" # rubocop:disable Style/StringLiterals %>` | その行に効くが、`Lint/CopDirectiveSyntax` が出る | その行に効くが、`Lint/CopDirectiveSyntax` が出る | その行に効くが、`Lint/CopDirectiveSyntax` が出る |
+| `trailing_ruby_comment` | `<% x = "b" # rubocop:disable Style/StringLiterals %>` | その行に効く | その行に効くが、`Lint/CopDirectiveSyntax` が出る | その行に効くが、`Lint/CopDirectiveSyntax` が出る |
+| `trailing_ruby_comment_output` | `<%= "a" # rubocop:disable Style/StringLiterals %>` | その行に効く | その行に効くが、`Lint/CopDirectiveSyntax` が出る | その行に効くが、`Lint/CopDirectiveSyntax` が出る |
 | `multiline_tag` | `<%`⏎`  # rubocop:disable Style/StringLiterals`⏎`  x = "b"`⏎`%>` の後に `<%= "c" %>` | 後の `<%= "c" %>` にも効く | 後の `<%= "c" %>` にも効く | 後の `<%= "c" %>` にも効く |
 | `multiline_range` | `<%`⏎`  # rubocop:disable …`⏎`%>` と `<%`⏎`  # rubocop:enable …`⏎`%>` で範囲を区切る | 範囲の中だけに効く | 範囲の中だけに効く | 範囲の中だけに効く |
 
-- `Herb.extract_ruby` は `<%# … %>` と、`#` で始まる 1 行のタグ（`<% # … %>`）の中身を空白にするので、herb-rubocop-herb では、そこに書いた無効化コメントは RuboCop に届かない。rubocop-erb は `<%# rubocop:… %>` だけを別に読み取って RuboCop に渡すので効く（[4.2 節](#42-rubocop-erb)）。`<% # rubocop:… %>` は対象外で、効かない
-- rubocop-erb と herb-rubocop-herb では、タグの中の行末に書いたコメントは届くが、`extract_ruby` がタグの終わりに補う `  ;` がコメントの中に入り（`# rubocop:disable Style/StringLiterals  ;`）、`Lint/CopDirectiveSyntax`（Malformed directive comment）が出る。無効化そのものは効く
+- `Herb.extract_ruby` は `<%# … %>` と、`#` で始まる 1 行のタグ（`<% # … %>`）の中身を空白にするので、herb-rubocop-herb では、そこに書いた無効化コメントは RuboCop に届かない。rubocop-erb は `<%# rubocop:… %>` だけを別に読み取って RuboCop に渡すので効く（[4.2 節](#42-rubocop-erb)）。`<% # rubocop:… %>` は対象外で、効かない。ただし herb 0.11.3 の `Herb.extract_ruby` は `<% # … %>` の中身を空白にせずに残すので、herb 0.11.3 と組み合わせると rubocop-erb でも効く【実測】
+- タグの中の行末に書いたコメントは届く。herb-rubocop-herb では、`extract_ruby` がタグの終わりに補う `  ;` がコメントの中に入り（`# rubocop:disable Style/StringLiterals  ;`）、`Lint/CopDirectiveSyntax`（Malformed directive comment）が出る。無効化そのものは効く。rubocop-erb は、このコメントを `%>` の手前で切るので、`Lint/CopDirectiveSyntax` は出ない
+- rubocop-erb は、`<%#` 1 つを 1 つのコメントとして渡し、中身が `# rubocop:` で始まるもの（`<%#` の直後から空白と改行を除いて `rubocop:` が続くもの）だけを無効化コメントにする。複数行の `<%#` で説明の行の後に書いた無効化は効かない。1 つの `<%#` に無効化を 2 行書くと、2 行目は 1 つ目の続きとして読まれ、2 行目の無効化は効かず、`Lint/CopDirectiveSyntax` が出る【出典・実測】
+- `Lint/RedundantCopEnableDirective` は、`processed_source.raw_source`（変換後の Ruby）に `enable` や `pop` が含まれないと何もしない。rubocop-erb は元のテンプレートを `CommentConfig` にだけ渡すので、`<%#` に書いた不要な `rubocop:enable` や、対応する `push` のない `rubocop:pop` は報告されない。Ruby のファイルでは報告される【出典】。検証用 ERB にはこの 2 つの書き方のケースはない
 - コメントの後で改行してから `%>` を書けば、補われる `;` が次の行に回るので、通常の Ruby のコメントとして扱われる。ファイル全体に効き、`# rubocop:enable` で範囲を区切れる
 - tk0miya-rubocop-herb は、右側に別のタグや HTML がない `<%# … %>` を Ruby のコメントに変換するので、どの書き方でも効く。右側にタグや HTML があって効かない書き方は、`Herb/IgnoredCopDirective` が報告する（[第 2 部 7 章](tk0miya-rubocop-herb.md#7-tk0miya-rubocop-herb-の-cop)）
 - tk0miya-rubocop-herb でも、タグの中の行末に書いたコメント（`<% # … %>` を含む）には、補う `;` がコメントの中に入るので `Lint/CopDirectiveSyntax` が出る。無効化そのものは効く
@@ -644,7 +649,7 @@ rubocop-erb で無効化コメントを使うなら、`<%# rubocop:disable … %
 | `indent` | 確かめられない | 効く | 効かない | 効く | 効く |
 | `multiline_comment` | 確かめられない | 効く | 効かない | 効く | 効く |
 | `multiline_tag` | 確かめられない | 効く | 効く | 効く | 効く |
-| `trailing_in_tag` | 確かめられない | 効くが、`Lint/CopDirectiveSyntax` が出る | 効くが、`Lint/CopDirectiveSyntax` が出る | 効く | 効くが、`Lint/CopDirectiveSyntax` が出る |
+| `trailing_in_tag` | 確かめられない | 効く | 効くが、`Lint/CopDirectiveSyntax` が出る | 効く | 効くが、`Lint/CopDirectiveSyntax` が出る |
 | `empty_if` | 確かめられない | 確かめられない（`.erb` では `Lint/EmptyConditionalBody` を除外） | 確かめられない（`.erb` では `Lint/EmptyConditionalBody` を除外） | 出ない | 効く |
 
 - erb_lint は、`<% if 'hello' %>` と `<% end %>` を 1 つずつ Ruby として検査するので、どちらも構文エラーとして黙って飛ばす。`multiline_tag` には `Layout/CommentIndentation` と `Layout/LeadingEmptyLines` が出る（誤検知）。ほかのファイルでは offense 0 件
@@ -713,7 +718,7 @@ herb-format で整形したファイル（`multiline_tag` は、さらに herb-l
 | `indent` | 効く → 効く | 効く → 効く |
 | `multiline_comment` | 効く → 効く | 効く → 効く |
 | `multiline_tag` | 効く → **効かない**（`<% # … %>` になる）。`--fix` で `<%#` にすると効く | 効く → 効く |
-| `trailing_in_tag` | 効く → 効く（整形で変わらない。`Lint/CopDirectiveSyntax` は出る） | 効く → 効く |
+| `trailing_in_tag` | 効く → 効く（整形で変わらない） | 効く → 効く |
 | `empty_if` | 確かめられない | 効く → 出ない。ただし無効化が効いたからではない（下を参照） |
 
 `empty_if` の tk0miya-rubocop-herb は、整形の後も `Lint/EmptyConditionalBody` を出しません。この cop は既定で `AllowComments: true` なので、コメントだけの本文を空と見なさないからです。無効化は何も抑えていないので `Lint/RedundantCopDisableDirective` が出ます。また独立した行の無効化になったので `Lint/MissingCopEnableDirective` も出て、無効化はファイルの終わりまで効きます。後ろに別の空の `if` があれば、その指摘も出なくなります。
@@ -743,7 +748,7 @@ herb-format は、herb-lint の無効化コメント `<%# herb:disable … %>` �
 - tk0miya-rubocop-herb の行単位の無効化は、`<%#` がコードと同じ行の右端にあることを前提にしている。herb-format を使うプロジェクトでは、整形でこの前提が崩れ、無効化が外れる。多くの場合は offense が出るので気づけるが、`empty_if` のように offense が出ないまま無効化の範囲だけが広がることもある。herb-format と併用するなら、無効化コメントは独立した行に書き、`rubocop:enable` で閉じるのが確実
 - tk0miya-rubocop-herb の `Herb/Formatting` cop で整形すると（`rubocop -A`）、整形で動いた無効化コメントを、同じ実行の `Lint/RedundantCopDisableDirective` が消す。`trailing`、`after_if`、`empty_if` ではコメントが消え、抑えていた offense がまた出る（[第 2 部 7.2 節](tk0miya-rubocop-herb.md#72-herbformatting)）。外れた無効化に気づく手がかりは offense だけになる
 - rubocop-erb でも事情は同じで、コードと同じ行に書いた `<%#` は整形で外れ（`trailing`、`after_if`）、独立した行に書いて `rubocop:enable` で閉じたものは残る（`indent`）。README が案内する行末の書き方は、herb-format と相性が悪い
-- タグの中の行末のコメントは、整形の後もその行に効くが、`Lint/CopDirectiveSyntax` が出る。また、タグの中の行末のコメントは、ERB や Erubi ではタグの後ろに生成されるコードまでコメントにするので、構文エラーになったり、テンプレートの残りが黙って出力されなくなったりする（`cases/comment/commented_out_*`）。構文エラーのもとになる書き方なので、非推奨とし、無効化コメントの書き方としてもサポートしなくてよいと考える。herb-lint にこの書き方を報告する `erb-no-trailing-comment` ルールを提案し（[marcoroth/herb#2867](https://github.com/marcoroth/herb/issues/2867)）、実装した PR がマージされ、`@herb-tools/linter` 0.11.2 でリリースされた（[marcoroth/herb#2871](https://github.com/marcoroth/herb/pull/2871)。検証環境は 0.11.1 なので、この節の実測には出ない）。tk0miya-rubocop-herb はこの書き方を報告する cop を持たず、herb-lint に任せる。ルールは既定で有効（severity は `error`）で、`template_engine: herb` のときは報告しない（`Herb::Engine` は行末のコメントを扱える）。autofix はコメントを別の `<%# %>` タグに移す（unsafe）
+- タグの中の行末のコメントは、整形の後もその行に効く（tk0miya-rubocop-herb と herb-rubocop-herb では `Lint/CopDirectiveSyntax` が出る）。また、タグの中の行末のコメントは、ERB や Erubi ではタグの後ろに生成されるコードまでコメントにするので、構文エラーになったり、テンプレートの残りが黙って出力されなくなったりする（`cases/comment/commented_out_*`）。構文エラーのもとになる書き方なので、非推奨とし、無効化コメントの書き方としてもサポートしなくてよいと考える。herb-lint にこの書き方を報告する `erb-no-trailing-comment` ルールを提案し（[marcoroth/herb#2867](https://github.com/marcoroth/herb/issues/2867)）、実装した PR がマージされ、`@herb-tools/linter` 0.11.2 でリリースされた（[marcoroth/herb#2871](https://github.com/marcoroth/herb/pull/2871)。検証環境は 0.11.1 なので、この節の実測には出ない）。tk0miya-rubocop-herb はこの書き方を報告する cop を持たず、herb-lint に任せる。ルールは既定で有効（severity は `error`）で、`template_engine: herb` のときは報告しない（`Herb::Engine` は行末のコメントを扱える）。autofix はコメントを別の `<%# %>` タグに移す（unsafe）
 - `herb:disable` は herb-format で行末に残るように作られている一方、`rubocop:disable` の `<%#` は整形で動く。ERB の中で使う 2 つの無効化コメントのうち、行末に書けるのが片方だけというのは釣り合いが取れていない。ただ、`herb:disable` の書き戻しもテキスト検索に頼っていて、制御構文や同じ内容のタグでは別の行に付く。行末の無効化コメントを整形でどう保つかは、`herb:disable` と `rubocop:disable` をまとめて仕様を議論する必要がある
 
 #### 今後の検討事項
@@ -872,7 +877,7 @@ Marco Roth 氏の「Herb の linter / formatter を Rust で書き直す」構�
 - **今すぐ切り替えられない理由は 2 種類ある**
   - tk0miya-rubocop-herb 側で解消できるもの: rubygems に未公開（gem 名も衝突）
   - 利用者の環境や資産によるもの: HTML 検査に Node.js が必要、erb_lint の独自 linter・プラグインに移行先がない、Ruby 3.3 以上が必要
-- rubocop-erb は、tk0miya-rubocop-herb と同じく文書全体を検査し、テンプレートを壊す修正を捨てる。tk0miya-rubocop-herb との差は、ファイル全体で除外する cop の数（72 個と 9 個）と、修正の検査の細かさ
+- rubocop-erb は、tk0miya-rubocop-herb と同じく文書全体を検査し、テンプレートを壊す修正を捨てる。tk0miya-rubocop-herb との差は、ファイル全体で除外する cop の数（74 個と 9 個）と、修正の検査の細かさ
 - 既存ツールごとに見ると、ruumba の利用者は失うものがほぼなく、移行しやすい。rubocop-erb の利用者にとっては、移行の利点は検査できる cop の多さに限られる。erb_lint の利用者は Ruby 部分だけを tk0miya-rubocop-herb に移す併用が現実的。herb-lint の利用者にとっては、tk0miya-rubocop-herb は置き換えではなく追加になる
 
 ### 既存ツールを使い続ける理由
@@ -909,7 +914,7 @@ Marco Roth 氏の「Herb の linter / formatter を Rust で書き直す」構�
 **誤検知が少ない【実測・出典】**
 
 - erb_lint の `Lint/UselessAssignment` やタグごとの `Style/FrozenStringLiteralComment`、ruumba の `Lint/Void`・`Style/SymbolProc`・`Lint/EmptyConditionalBody`・Layout 系の誤検知は、いずれも出ない
-- ファイル全体で除外する cop は 9 個（rubocop-erb は 72 個）。変換で書いた文字（`;`、`_ =`、区切りの位置の空白）に反応する 23 個は、ERB タグに書かれたコードの上の offense だけを報告する。それ以外の誤検知になる cop（21 個）は、HTML を本文に持つ分岐や、ERB タグに跨がる `<% end %>` など、誤検知になる行だけで無効にする
+- ファイル全体で除外する cop は 9 個（rubocop-erb は 74 個）。変換で書いた文字（`;`、`_ =`、区切りの位置の空白）に反応する 23 個は、ERB タグに書かれたコードの上の offense だけを報告する。それ以外の誤検知になる cop（21 個）は、HTML を本文に持つ分岐や、ERB タグに跨がる `<% end %>` など、誤検知になる行だけで無効にする
 - rubocop-erb が除外している `Lint/EmptyBlock`、`Style/SymbolProc`、`Style/SafeNavigation` なども、誤検知にならない行では検出する。実際のビューでは、本当に空のブロックや `map { |k| k.to_s }` を検出した（[5.4 節](#54-実際のビュー実測)）
 
 **autocorrect がテンプレートを壊さない【実測・出典】**
