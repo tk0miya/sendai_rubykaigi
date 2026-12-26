@@ -1,0 +1,3 @@
+inherit_from: erb.yml
+Lint/EmptyConditionalBody:
+  Exclude: []

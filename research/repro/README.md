@@ -511,3 +511,31 @@ $ BUNDLE_GEMFILE="$G" bundle exec ruby -rherb -e 's = "<%# a\n  b\n%>\n<%= x %>\
 ```
 
 - 複数行の `<%#` の、行頭にある `%>`（2 バイト）が `#  `（3 バイト）になり、出力が入力より長くなる。行頭に空白のない本文の行も、`#` の分だけ長くなる。herb 0.11.1 でも同じ
+
+## rubocop-erb 0.11.0 での確認
+
+[../rubocop-erb-comment-directive.md](../rubocop-erb-comment-directive.md#rubocop-erb-0110-での実装実測出典) の再現手順です。`rubocop-erb-0.11/Gemfile` で rubocop-erb 0.11.0 を入れ、パッチを読み込まずに同じ入力にかけます。
+
+```console
+$ cd research/repro
+$ (cd rubocop-erb-0.11 && bundle install)
+$ export G="$PWD/rubocop-erb-0.11/Gemfile"
+$ RCX="$(BUNDLE_GEMFILE="$G" bundle info rubocop --path)/exe/rubocop"
+$ for f in rubocop-erb-comment-directive/input/*.html.erb erb-comment/*.html.erb rubocop-erb-0.8/disable/*.html.erb; do
+    c=erb.yml
+    case "$(basename "$f")" in empty_if*) c=erb_empty_if.yml;; excluded_*) c=erb_excluded_cops.yml;; esac
+    echo "== $f"; BUNDLE_GEMFILE="$G" bundle exec ruby "$RCX" --cache false -c "rubocop-erb-0.11/$c" --format emacs "$f"
+  done
+```
+
+- `rubocop-erb-0.11/erb.yml` は rubocop-erb を読み込む設定。`erb_empty_if.yml` は `Lint/EmptyConditionalBody` を、`erb_excluded_cops.yml` は `Layout/EmptyLineAfterGuardClause`、`Style/WhileUntilModifier`、`Style/IfUnlessModifier` を、`erb_suppressed.yml` は `Lint/SuppressedException` を `.erb` でも有効にする
+- `redundant_enable.html.erb`、`orphan_pop.html.erb`: 何も出ない。同じものを Ruby のファイルに書くと `Lint/RedundantCopEnableDirective` が出る
+- `multiline_second_line.html.erb`、`multiline_hash.html.erb`、`multiline_column0_hash.html.erb`、`multiline_tab_hash.html.erb`、`multiline_no_space.html.erb`: `Style/StringLiterals` が出る（無効化が効かない）
+- `multiline_two_directives.html.erb`: `Lint/CopDirectiveSyntax` が出て、`Layout/SpaceInsideHashLiteralBraces` も出る（2 つ目の無効化が効かない）
+- `multiline_code_before.html.erb`: 4 行目の `Style/StringLiterals` が出る
+
+`Lint/SuppressedException` の除外を外すと、無効化コメントだけを本文に持つ `rescue` に出ます。
+
+```console
+$ BUNDLE_GEMFILE="$G" bundle exec ruby "$RCX" --cache false -c rubocop-erb-0.11/erb_suppressed.yml --format emacs rubocop-erb-comment-directive/input/excluded_suppressed_directive.html.erb
+```

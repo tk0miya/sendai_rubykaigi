@@ -1,0 +1,7 @@
+inherit_from: erb.yml
+Layout/EmptyLineAfterGuardClause:
+  Exclude: []
+Style/WhileUntilModifier:
+  Exclude: []
+Style/IfUnlessModifier:
+  Exclude: []

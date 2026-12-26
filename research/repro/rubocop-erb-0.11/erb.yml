@@ -1,0 +1,7 @@
+# rubocop-erb 0.11.0 用
+plugins:
+  - rubocop-erb
+AllCops:
+  NewCops: enable
+  SuggestExtensions: false
+  TargetRubyVersion: 3.4

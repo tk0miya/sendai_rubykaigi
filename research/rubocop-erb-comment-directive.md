@@ -326,9 +326,38 @@ rubocop-erb には [r7kamura/rubocop-erb#84](https://github.com/r7kamura/rubocop
 - 方策 2a と方策 3 は issue では示さない
 - herb には別に、`Herb.extract_ruby(comments: true)` が、`%>` か本文が行頭にある複数行の `<%#` で位置を保たないことを報告できる
 
+## rubocop-erb 0.11.0 での実装【実測・出典】
+
+rubocop-erb 0.10.0 は、ERB のコメントに書いた無効化コメントをサポートしました（r7kamura/rubocop-erb の PR #105）。0.11.0（rubocop 1.93.0、herb 0.11.3）の結果です。再現手順は [repro/README.md](repro/README.md#rubocop-erb-0110-での確認) です。
+
+### 仕組み【出典】
+
+- 方策 3（無効化コメントだけを `processed_source.comments` に足す形）に近い。`<%#` で始まり、中身が `# rubocop:` で始まる ERB のコメントを、取り出した Ruby には出さずに `processed_source.comments` に足す
+- `CommentConfig` は、`raw_source` だけを元のテンプレートに差し替えた薄いラッパーを通して作る（`@no_directives` の判定のため）
+- コメントは ERB のタグ 1 つにつき 1 つで、行ごとには分けない。新しい cop はない
+- README の「Disabling cops」には、行末、`disable-next`、`disable` と `enable` で範囲を区切る書き方（いずれも 1 行の `<%# … %>`）が載っている
+
+### 効く書き方【実測】
+
+- 行末、独立した行、`disable-next`、マルチバイト文字のある行、後ろに Ruby のコードが続く行（`erb-comment/leading.html.erb`）で効く
+- `<% # rubocop:disable … %>` も効く。タグの中の行末のコメント（`erb-comment/trailing_in_tag.html.erb`）に `Lint/CopDirectiveSyntax` は出ない
+- `Lint/RedundantCopDisableDirective`、`Lint/MissingCopEnableDirective`、`Lint/CopDirectiveSyntax`（`malformed.html.erb`）、`Style/DirectiveScope`（`directive_scope.html.erb`）は働く
+- 普通の ERB のコメント（`plain_comments.html.erb` など）は `processed_source.comments` に入らないので、`Style/CommentAnnotation` などは出ない
+
+### 残っている問題【実測】
+
+- `Lint/RedundantCopEnableDirective` が働かない。不要な `<%# rubocop:enable … %>`（`redundant_enable.html.erb`）と、対応する `push` のない `<%# rubocop:pop %>`（`orphan_pop.html.erb`）に何も出ない。同じものを Ruby のファイルに書くと報告される。`processed_source.raw_source`（取り出した Ruby）に `enable` や `pop` が含まれないと、この cop は何もしないため
+- ソースの行でコメントの行を判断する cop は、無効化コメントの行を空行と見なす。0.11.0 は `Lint/SuppressedException` を `.erb` から除外しているので既定では出ないが、除外を外すと、本文が `<%# rubocop:disable Lint/SuppressedException %>` だけの `rescue`（`excluded_suppressed_directive.html.erb`）に `Lint/SuppressedException` が出る。Ruby では出ない
+- 複数行の ERB のコメントは、中身の先頭（`<%#` の直後から、空白と改行を除いて）が `rubocop:` のときだけ無効化コメントになる。次の書き方は、何も報告されずに効かない
+  - 説明の行の後に書いた無効化（`multiline_second_line.html.erb`）
+  - `#` を付けて書いた行（`multiline_hash.html.erb`、`multiline_column0_hash.html.erb`、`multiline_tab_hash.html.erb`、`multiline_no_space.html.erb`）
+- 1 つの複数行のコメントに無効化を 2 つ書くと（`multiline_two_directives.html.erb`）、1 つ目だけが効き、`Lint/CopDirectiveSyntax`（Cop names must be separated by commas）が出る。2 行目は 1 つ目の続きとして読まれる
+- `<%= "a" %><%#`⏎`  rubocop:disable …`⏎`%>`（`multiline_code_before.html.erb`）では、無効化は `<%#` の行（1 行目）だけに効き、4 行目には効かない。コメントの位置が `<%#` の行になるため
+- 【推測】複数行のコメントは README の書き方に含まれていないので、仕様の範囲外とも言える。ただ、説明の後に書いた無効化や、`#` を付けた行が黙って無視されるのは、利用者には分かりにくい
+
 ## issue の状況
 
-[r7kamura/rubocop-erb#84](https://github.com/r7kamura/rubocop-erb/issues/84) は、2026-11-01 時点で開いたまま、メンテナーが検討している段階です。
+[r7kamura/rubocop-erb#84](https://github.com/r7kamura/rubocop-erb/issues/84) の後、rubocop-erb 0.10.0 で ERB のコメントに書いた無効化コメントがサポートされました（[rubocop-erb 0.11.0 での実装](#rubocop-erb-0110-での実装実測出典)）。#84 の状態は確かめていません。以下は、#84 でのメンテナーの見解です。
 
 - メンテナーは、ERB のコメントに無効化コメントを書けるようにする動機には強く賛成している
 - 方針 1 は、コメントの後ろのコードがコメント扱いされる危険があるので受け入れない
