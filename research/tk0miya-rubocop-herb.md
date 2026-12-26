@@ -28,7 +28,7 @@ tk0miya/rubocop-herb（以下「tk0miya-rubocop-herb」）が、ERB をどう Ru
 - 文を消す修正で空になったタグは、`Herb/EmptyErbTag` cop が行ごと消す。`<% unused = 1 %>` は、通常の Ruby ファイルと同じく `-a` でタグごと消える
 - `Herb/Linting` cop で herb-lint も同時に実行でき、HTML の構造の誤りも RuboCop の出力に並ぶ（Node.js と `@herb-tools/linter` が必要）。herb-lint の修正も `rubocop -a` / `-A` で適用する
 - `Herb/Formatting` cop は、`.herb.yml` で formatter を有効にしたときだけ herb-format を実行し、`rubocop -A` で整形する
-- 規模は `lib/` の Ruby で 3,660 行（herb-rubocop-herb は 74 行、rubocop-erb は 464 行）。うち 701 行は herb-lint / herb-format との連携
+- 規模は `lib/` の Ruby で 3,660 行（herb-rubocop-herb は 74 行、rubocop-erb は 473 行）。うち 701 行は herb-lint / herb-format との連携
 
 ### 1.1 方針
 
@@ -135,7 +135,7 @@ ERB は、テキストと `<%=` を `_erbout` への追記という文にコン�
 
 - rubocop-erb の除外を外すと、9 組すべてで正しい側にも直すべき側にも同じ指摘が出る
 - herb-rubocop-herb は 48 個の cop を除外し、残りは両方を報告する。9 組中 7 組で正しい側にも指摘が出て、`-A` で正しい側の 5 ファイルの HTML や出力タグを消す
-- rubocop-erb は 72 個の cop を除外する。9 組の cop をすべて除外しているので、正しい側に誤検知は出ないが、直すべき側の 9 件もすべて見逃す
+- rubocop-erb は 74 個の cop を除外する。9 組の cop をすべて除外しているので、正しい側に誤検知は出ないが、直すべき側の 9 件もすべて見逃す
 - tk0miya-rubocop-herb は、**直すべき側の 9 件をすべて検出し、正しい側には誤検知を出さない**。`-A` でも正しい側は 1 つも変えない（`Style/StringLiterals` の修正を除く）
 
 直すべき側に `-A` をかけると、tk0miya-rubocop-herb は ERB の構造を保ったまま修正します【実測】。`<% if user %>`⏎`  <% user.touch %>`⏎`<% end %>` は `<% user&.touch %>` に、連続した 2 つの `items.each` は 1 つのループにまとまります（`Style/CombinableLoops`。間のタグは `Herb/EmptyErbTag` が消す）。`<p><% count + 1 %> items</p>` は `<p> items</p>` になります（`Lint/Void` で値を捨てる式が消える）。
@@ -149,7 +149,7 @@ ERB は、テキストと `<%=` を `_erbout` への追記という文にコン�
 | | Ruby の取り出し | 誤検知への対策 | 規模（`lib/`） |
 |---|---|---|---|
 | herb-rubocop-herb | `Herb.extract_ruby` | 48 個の cop をファイル全体で除外 | 74 行（`plugin.rb`） |
-| rubocop-erb | `Herb.extract_ruby` | 72 個の cop をファイル全体で除外 | 464 行 |
+| rubocop-erb | `Herb.extract_ruby` | 74 個の cop をファイル全体で除外 | 473 行 |
 | tk0miya-rubocop-herb | 独自（`RubyRenderer`、415 行） | 9 個の cop をファイル全体で除外する。変換で書いた文字への指摘を除き、ほかは ERB の構造を見て誤検知になる行だけで無効にする | 3,660 行（うち herb-lint / herb-format との連携 701 行） |
 
 - ファイル全体で除外する 9 個は、どれも ERB のファイルとしての性質（どの位置からでも書き始められる、マジックコメントを置かない、ファイル名にロケールが入る、空行が出力になるなど）から ERB に合わない cop で、マーカーでは解決しない（[5.1 節](#51-ファイル全体で除外している-cop)）
@@ -191,7 +191,7 @@ tk0miya-rubocop-herb は、ERB で誤検知になる cop を 3 つの方法で�
 
 `Layout/CommentIndentation`, `Layout/EmptyLineAfterMagicComment`, `Layout/IndentationConsistency`, `Layout/InitialIndentation`, `Layout/LeadingEmptyLines`, `Layout/TrailingEmptyLines`, `Metrics/BlockLength`, `Naming/FileName`, `Style/FrozenStringLiteralComment`
 
-`Naming/FileName` は、ロケールなどを含むテンプレートの名前（`show.pt-BR.html.erb` など）を snake_case でないと報告するため除外しています。`Layout/EmptyLineAfterMagicComment` は、`<%# encoding: utf-8 -%>` の後ろに挿入する空行がテンプレートの出力を変えるうえ、herb-format がその空行を消すので除外しています。ERB の空行は herb-lint と herb-format に任せます。rubocop-erb は 72 個、herb-rubocop-herb は 48 個、ruumba の推奨設定は 5 個です。`Lint/Syntax`、`Lint/UselessAssignment`、`Lint/Void` は除外していません。
+`Naming/FileName` は、ロケールなどを含むテンプレートの名前（`show.pt-BR.html.erb` など）を snake_case でないと報告するため除外しています。`Layout/EmptyLineAfterMagicComment` は、`<%# encoding: utf-8 -%>` の後ろに挿入する空行がテンプレートの出力を変えるうえ、herb-format がその空行を消すので除外しています。ERB の空行は herb-lint と herb-format に任せます。rubocop-erb は 74 個、herb-rubocop-herb は 48 個、ruumba の推奨設定は 5 個です。`Lint/Syntax`、`Lint/UselessAssignment`、`Lint/Void` は除外していません。
 
 ### 5.2 変換で書いた文字への指摘を除く cop
 

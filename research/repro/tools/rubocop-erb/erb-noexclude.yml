@@ -1,4 +1,4 @@
-# rubocop-erb が **/*.erb から除外している 72 個の cop のうち、Rails/Presence（rubocop-rails を入れていない）を除く 71 個を、ERB にもかける設定
+# rubocop-erb が **/*.{erb,herb} から除外している 74 個の cop のうち、Rails/Presence（rubocop-rails を入れていない）を除く 73 個を、ERB にもかける設定
 inherit_from: erb.yml
 Layout/ArgumentAlignment:
   Exclude: []
@@ -124,7 +124,11 @@ Style/Next:
   Exclude: []
 Style/OneLineConditional:
   Exclude: []
+Style/RedundantAssignment:
+  Exclude: []
 Style/RedundantCondition:
+  Exclude: []
+Style/RedundantReturn:
   Exclude: []
 Style/RescueModifier:
   Exclude: []

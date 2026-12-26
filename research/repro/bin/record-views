@@ -44,7 +44,7 @@ for tool in rubocop-erb herb-rubocop-herb tk0miya-rubocop-herb; do
   done
 done
 
-# rubocop-erb が ERB から除外している cop（Rails/Presence を除く 71 個）だけをかける
+# rubocop-erb が ERB から除外している cop（Rails/Presence を除く 73 個）だけをかける
 only=$(grep -E '^[A-Z][a-zA-Z]+/[A-Za-z]+:$' tools/rubocop-erb/erb-noexclude.yml | tr -d : | paste -sd, -)
 bin/lint rubocop-erb-noexclude --only "$only" --format offenses work/views 2>/dev/null \
   | grep -E '^[0-9]' > results/views/rubocop-erb-noexclude-excluded-cops.txt

@@ -341,7 +341,6 @@ cases/erb_comment/trailing_in_tag.html.erb:1:1: C: Layout/TrailingWhitespace: Tr
 cases/erb_comment/trailing_in_tag.html.erb:1:1: C: Style/FrozenStringLiteralComment: Missing frozen string literal comment.
 cases/erb_comment/trailing_in_tag.html.erb:2:6: C: Layout/InitialIndentation: Indentation of first line in file detected.
 cases/erb_comment/trailing_in_tag.html.erb:2:6: C: Layout/LeadingEmptyLines: Unnecessary blank line at the beginning of the source.
-cases/erb_comment/trailing_in_tag.html.erb:2:17: W: Lint/CopDirectiveSyntax: Malformed directive comment detected. Cop names must be separated by commas. Comment in the directive must start with `--`.
 cases/erb_comment/trailing_in_tag.html.erb:3:1: C: Layout/TrailingWhitespace: Trailing whitespace detected.
 cases/erb_comment/trailing_in_tag.html.erb:4:9: C: [Correctable] Layout/ExtraSpacing: Unnecessary spacing detected.
 cases/erb_comment/trailing_in_tag.html.erb:4:9: C: Layout/SpaceBeforeSemicolon: Space found before semicolon.
@@ -923,14 +922,12 @@ cases/rubocop_disable/ruby_comment_tag.html.erb:2:10: C: Style/Semicolon: Do not
 cases/rubocop_disable/trailing_ruby_comment_output.html.erb:1:1: C: Style/FrozenStringLiteralComment: Missing frozen string literal comment.
 cases/rubocop_disable/trailing_ruby_comment_output.html.erb:1:5: C: Layout/InitialIndentation: Indentation of first line in file detected.
 cases/rubocop_disable/trailing_ruby_comment_output.html.erb:1:5: W: Lint/Void: Literal `"a"` used in void context.
-cases/rubocop_disable/trailing_ruby_comment_output.html.erb:1:9: W: Lint/CopDirectiveSyntax: Malformed directive comment detected. Cop names must be separated by commas. Comment in the directive must start with `--`.
 cases/rubocop_disable/trailing_ruby_comment_output.html.erb:2:5: C: [Correctable] Style/StringLiterals: Prefer single-quoted strings when you don't need string interpolation or special symbols.
 cases/rubocop_disable/trailing_ruby_comment_output.html.erb:2:8: C: [Correctable] Layout/ExtraSpacing: Unnecessary spacing detected.
 cases/rubocop_disable/trailing_ruby_comment_output.html.erb:2:8: C: Layout/SpaceBeforeSemicolon: Space found before semicolon.
 cases/rubocop_disable/trailing_ruby_comment_output.html.erb:2:10: C: Style/Semicolon: Do not use semicolons to terminate expressions.
 cases/rubocop_disable/trailing_ruby_comment.html.erb:1:1: C: Style/FrozenStringLiteralComment: Missing frozen string literal comment.
 cases/rubocop_disable/trailing_ruby_comment.html.erb:1:4: C: Layout/InitialIndentation: Indentation of first line in file detected.
-cases/rubocop_disable/trailing_ruby_comment.html.erb:1:12: W: Lint/CopDirectiveSyntax: Malformed directive comment detected. Cop names must be separated by commas. Comment in the directive must start with `--`.
 cases/rubocop_disable/trailing_ruby_comment.html.erb:2:5: C: [Correctable] Layout/IndentationConsistency: Inconsistent indentation detected.
 cases/rubocop_disable/trailing_ruby_comment.html.erb:2:6: C: Layout/SpaceBeforeSemicolon: Space found before semicolon.
 cases/rubocop_disable/trailing_ruby_comment.html.erb:2:8: C: Style/Semicolon: Do not use semicolons to terminate expressions.
